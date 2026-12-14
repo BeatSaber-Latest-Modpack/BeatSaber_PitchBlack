@@ -17,6 +17,25 @@ namespace PitchBlack.Patches
 		}
 	}
 
+	// The game keeps the last map for when it's played again, with or without its events
+	[HarmonyPatch(typeof(BeatmapDataLoader), nameof(BeatmapDataLoader.CreateOrGetTransformedBeatmapDataAsync))]
+
+	static class ReloadMap
+	{
+		static bool wasSkipping = false;
+
+		static void Prefix(BeatmapDataLoader __instance)
+		{
+			var skipping = Config.Instance.Enabled && Config.Instance.Light;
+			if (skipping != wasSkipping)
+			{
+				__instance.ClearLastUsedBeatmapCache();
+			}
+
+			wasSkipping = skipping;
+		}
+	}
+
 	[HarmonyPatch(typeof(LightSwitchEventEffect), nameof(LightSwitchEventEffect.Start))]
 
 	static class PitchBlack
